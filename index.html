@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sommes de V.A. &amp; Loi des Grands Nombres — Terminale Spé</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#07080f;--bg2:#0d0f1c;--bg3:#12142a;
+  --card:#161828;--card2:#1e2038;
+  --teal:#00d4aa;--orange:#ff6b35;--blue:#4d9fff;
+  --yellow:#ffd166;--pink:#ff4d9d;--green:#06d6a0;
+  --text:#dde1f0;--muted:#6b7199;--border:rgba(255,255,255,0.07);
+  --gt:0 0 24px rgba(0,212,170,0.25);
+  --go:0 0 24px rgba(255,107,53,0.25);
+  --gb:0 0 24px rgba(77,159,255,0.25);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+  font-size:15px;line-height:1.7;
+}
+
+/* Animated background */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(0,212,170,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 30% at 80% 80%, rgba(77,159,255,0.04) 0%, transparent 60%),
+    repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,0.02) 39px,rgba(255,255,255,0.02) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,0.02) 39px,rgba(255,255,255,0.02) 40px);
+  pointer-events:none;z-index:0;
+}
+
+/* ── HEADER ── */
+header{
+  position:relative;z-index:10;
+  padding:48px 24px 36px;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 16px;border-radius:20px;
+  border:1px solid var(--teal);
+  color:var(--teal);font-size:0.72rem;
+  font-family:'Space Mono',monospace;
+  letter-spacing:0.1em;margin-bottom:20px;
+}
+.chip::before{content:'';width:6px;height:6px;background:var(--teal);border-radius:50%;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+header h1{
+  font-size:clamp(1.9rem,5vw,3.2rem);
+  font-weight:800;line-height:1.1;margin-bottom:10px;
+}
+header h1 .hl{
+  background:linear-gradient(135deg,var(--teal) 0%,var(--blue) 50%,var(--orange) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+header p{color:var(--muted);font-size:0.92rem;}
+
+/* XP bar */
+.xp-wrap{
+  max-width:500px;margin:20px auto 0;
+  display:flex;align-items:center;gap:12px;
+}
+.xp-label{
+  font-family:'Space Mono',monospace;
+  font-size:0.75rem;color:var(--teal);
+  white-space:nowrap;
+}
+.xp-track{
+  flex:1;height:6px;background:var(--card2);
+  border-radius:3px;overflow:hidden;
+}
+.xp-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--teal),var(--blue));
+  transition:width 0.7s cubic-bezier(.4,0,.2,1);
+  border-radius:3px;
+}
+.xp-pts{
+  font-family:'Space Mono',monospace;
+  font-size:0.8rem;color:var(--yellow);
+  white-space:nowrap;
+}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(7,8,15,0.94);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;
+  display:flex;gap:2px;overflow-x:auto;
+}
+nav::-webkit-scrollbar{height:3px;}
+nav::-webkit-scrollbar-thumb{background:var(--teal);border-radius:3px;}
+
+.tab{
+  flex-shrink:0;padding:14px 16px;
+  background:none;border:none;border-bottom:2px solid transparent;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.8rem;font-weight:600;
+  color:var(--muted);cursor:pointer;
+  transition:all 0.2s;white-space:nowrap;
+}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+.tab .ck{display:none;margin-right:4px;color:var(--green);}
+.tab.done .ck{display:inline;}
+
+/* ── MAIN ── */
+main{
+  max-width:920px;margin:0 auto;
+  padding:32px 20px 80px;
+  position:relative;z-index:1;
+}
+.sec{display:none;}
+.sec.active{display:block;animation:enter 0.3s ease;}
+@keyframes enter{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SECTION TITLE ── */
+.st{display:flex;align-items:center;gap:14px;margin-bottom:26px;}
+.sn{
+  font-family:'Space Mono',monospace;
+  font-size:0.72rem;padding:6px 12px;
+  border-radius:6px;font-weight:700;
+  letter-spacing:0.08em;flex-shrink:0;
+}
+.sn.t{background:rgba(0,212,170,0.15);color:var(--teal);border:1px solid rgba(0,212,170,0.3);}
+.sn.o{background:rgba(255,107,53,0.15);color:var(--orange);border:1px solid rgba(255,107,53,0.3);}
+.sn.b{background:rgba(77,159,255,0.15);color:var(--blue);border:1px solid rgba(77,159,255,0.3);}
+.sn.y{background:rgba(255,209,102,0.15);color:var(--yellow);border:1px solid rgba(255,209,102,0.3);}
+.sn.p{background:rgba(255,77,157,0.15);color:var(--pink);border:1px solid rgba(255,77,157,0.3);}
+.sn.g{background:rgba(6,214,160,0.15);color:var(--green);border:1px solid rgba(6,214,160,0.3);}
+
+.st-txt h2{font-size:1.3rem;font-weight:800;line-height:1.2;}
+.st-txt p{font-size:0.82rem;color:var(--muted);margin-top:3px;}
+
+/* ── CARD ── */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:22px;margin-bottom:16px;
+}
+.card.gt{box-shadow:var(--gt);border-color:rgba(0,212,170,0.2);}
+.card.go{box-shadow:var(--go);border-color:rgba(255,107,53,0.2);}
+.card.gb{box-shadow:var(--gb);border-color:rgba(77,159,255,0.2);}
+
+.clabel{
+  font-family:'Space Mono',monospace;
+  font-size:0.68rem;letter-spacing:0.1em;
+  text-transform:uppercase;margin-bottom:10px;
+  display:flex;align-items:center;gap:6px;
+}
+.clabel.t{color:var(--teal);}
+.clabel.o{color:var(--orange);}
+.clabel.b{color:var(--blue);}
+.clabel.y{color:var(--yellow);}
+.clabel.p{color:var(--pink);}
+.clabel.g{color:var(--green);}
+
+.card h3{font-size:1rem;font-weight:700;margin-bottom:10px;}
+.card p{font-size:0.9rem;line-height:1.75;color:var(--text);}
+
+/* ── FORMULA ── */
+.formula{
+  background:var(--bg);
+  border-left:3px solid var(--teal);
+  border-radius:0 10px 10px 0;
+  padding:14px 18px;margin:14px 0;
+  font-family:'Space Mono',monospace;
+  font-size:0.92rem;color:var(--teal);
+  line-height:1.9;
+}
+.formula.o{border-color:var(--orange);color:var(--orange);}
+.formula.b{border-color:var(--blue);color:var(--blue);}
+.formula.y{border-color:var(--yellow);color:var(--yellow);}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+@media(max-width:580px){.g2,.g3{grid-template-columns:1fr;}}
+
+/* ── MINI CARD ── */
+.mc{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:14px;
+}
+.mc .mc-head{font-weight:700;font-size:0.88rem;margin-bottom:6px;}
+.mc p{font-size:0.84rem;color:var(--muted);}
+
+/* ── ALERT ── */
+.alert{
+  display:flex;gap:10px;padding:13px 16px;
+  border-radius:10px;margin:12px 0;
+  font-size:0.86rem;line-height:1.65;
+}
+.alert.t{background:rgba(0,212,170,0.07);border:1px solid rgba(0,212,170,0.2);}
+.alert.o{background:rgba(255,107,53,0.07);border:1px solid rgba(255,107,53,0.2);}
+.alert.y{background:rgba(255,209,102,0.07);border:1px solid rgba(255,209,102,0.2);}
+.alert .ic{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.step{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:13px 14px;background:var(--bg2);
+  border-radius:10px;border:1px solid var(--border);
+}
+.step-n{
+  width:28px;height:28px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Mono',monospace;font-size:0.78rem;font-weight:700;
+  flex-shrink:0;margin-top:1px;
+}
+.step-n.t{background:var(--teal);color:#000;}
+.step-n.o{background:var(--orange);color:#fff;}
+.step-n.b{background:var(--blue);color:#fff;}
+.step-body h4{font-size:0.88rem;font-weight:700;margin-bottom:3px;}
+.step-body p{font-size:0.83rem;color:var(--muted);line-height:1.6;}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;margin:12px 0;}
+table{border-collapse:collapse;font-size:0.86rem;min-width:280px;width:100%;}
+th,td{border:1px solid var(--border);padding:9px 14px;text-align:center;}
+th{background:var(--bg3);font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--muted);}
+.hi{color:var(--teal);font-weight:700;}
+.hi2{color:var(--orange);font-weight:700;}
+
+/* ── QUIZ ── */
+.qcard{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;margin-bottom:14px;
+}
+.qq{
+  padding:16px 20px 12px;border-bottom:1px solid var(--border);
+  font-size:0.93rem;line-height:1.65;
+}
+.qq strong{color:var(--yellow);}
+.qopts{padding:12px 20px;display:flex;flex-direction:column;gap:7px;}
+.qo{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 14px;border:1.5px solid var(--border);
+  border-radius:9px;cursor:pointer;font-size:0.88rem;
+  transition:all 0.18s;user-select:none;
+}
+.qo:hover{border-color:var(--teal);background:rgba(0,212,170,0.05);}
+.qo.correct{border-color:var(--green)!important;background:rgba(6,214,160,0.08)!important;}
+.qo.wrong{border-color:var(--pink)!important;background:rgba(255,77,157,0.08)!important;}
+.ql{
+  width:24px;height:24px;border-radius:5px;
+  background:var(--card2);display:flex;align-items:center;justify-content:center;
+  font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;
+  color:var(--muted);flex-shrink:0;
+}
+.qfb{
+  display:none;padding:11px 20px;border-top:1px solid var(--border);
+  font-size:0.84rem;line-height:1.65;
+}
+.qfb.ok{color:var(--green);}
+.qfb.ko{color:var(--pink);}
+.qfb.ok::before{content:"✓ ";font-weight:700;}
+.qfb.ko::before{content:"✗ ";font-weight:700;}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 22px;border:none;border-radius:9px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.87rem;font-weight:700;
+  cursor:pointer;transition:all 0.2s;
+}
+.btn-t{background:linear-gradient(135deg,var(--teal),#009977);color:#000;}
+.btn-o{background:linear-gradient(135deg,var(--orange),#cc4422);color:#fff;}
+.btn-b{background:linear-gradient(135deg,var(--blue),#2266cc);color:#fff;}
+.btn-y{background:linear-gradient(135deg,var(--yellow),#cc9900);color:#000;}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12);}
+.btn:disabled{opacity:0.35;cursor:default;transform:none;}
+
+.reveal{
+  display:none;margin-top:12px;padding:14px 16px;
+  background:var(--bg);border-radius:10px;
+  border:1px solid var(--border);
+  font-size:0.87rem;line-height:1.8;
+}
+
+/* ── SIM / CANVAS ── */
+.sim-wrap{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:12px;padding:14px;margin:14px 0;
+  display:flex;justify-content:center;
+}
+canvas{border-radius:8px;display:block;max-width:100%;}
+
+.ctrl{
+  display:flex;align-items:center;gap:10px;
+  flex-wrap:wrap;margin-top:10px;
+}
+.ctrl label{font-size:0.82rem;color:var(--muted);}
+.val{
+  font-family:'Space Mono',monospace;font-weight:700;
+  min-width:40px;text-align:center;font-size:0.85rem;
+}
+
+input[type=range]{
+  flex:1;min-width:100px;
+  -webkit-appearance:none;height:4px;
+  background:var(--card2);border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;
+  border-radius:50%;background:var(--teal);
+  border:2px solid var(--bg);box-shadow:0 0 8px rgba(0,212,170,0.5);
+  transition:transform 0.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25);}
+input[type=range].o::-webkit-slider-thumb{background:var(--orange);box-shadow:0 0 8px rgba(255,107,53,0.5);}
+input[type=range].b::-webkit-slider-thumb{background:var(--blue);box-shadow:0 0 8px rgba(77,159,255,0.5);}
+
+/* ── MATCH GAME ── */
+.mgame{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;padding:20px;margin-bottom:16px;
+}
+.mgame h3{font-size:0.95rem;font-weight:800;color:var(--yellow);margin-bottom:6px;}
+.mgame p{font-size:0.82rem;color:var(--muted);margin-bottom:14px;}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mi{
+  padding:11px 13px;background:var(--card2);
+  border:2px solid var(--border);border-radius:9px;
+  cursor:pointer;font-size:0.83rem;text-align:center;
+  transition:all 0.18s;user-select:none;line-height:1.4;
+}
+.mi:hover{border-color:var(--teal);}
+.mi.sel{border-color:var(--teal);background:rgba(0,212,170,0.08);}
+.mi.matched{border-color:var(--green)!important;background:rgba(6,214,160,0.1)!important;pointer-events:none;opacity:0.75;}
+.mi.flash{animation:wflash 0.4s;}
+@keyframes wflash{0%,100%{background:transparent}50%{background:rgba(255,77,157,0.18)}}
+.mscore{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;background:var(--card2);
+  border-radius:14px;font-family:'Space Mono',monospace;
+  font-size:0.78rem;color:var(--green);margin-bottom:12px;
+}
+
+/* ── FILL-IN ── */
+.fill-wrap{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:10px 0;
+}
+.fill-in{
+  width:80px;padding:6px 10px;
+  background:var(--card2);border:2px solid var(--border);
+  border-radius:7px;color:var(--text);
+  font-family:'Space Mono',monospace;font-size:0.9rem;
+  text-align:center;outline:none;transition:border-color 0.2s;
+}
+.fill-in:focus{border-color:var(--teal);}
+.fill-in.ok{border-color:var(--green);background:rgba(6,214,160,0.08);}
+.fill-in.ko{border-color:var(--pink);background:rgba(255,77,157,0.08);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;top:76px;right:20px;
+  padding:10px 18px;background:linear-gradient(135deg,var(--green),#04aa7e);
+  color:#000;border-radius:10px;font-family:'Space Mono',monospace;
+  font-weight:700;font-size:0.85rem;z-index:9999;
+  opacity:0;transform:translateX(50px);
+  transition:all 0.28s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(0);}
+
+/* confetti */
+.cp{
+  position:fixed;width:9px;height:9px;border-radius:2px;
+  z-index:9999;pointer-events:none;
+  animation:fall 1.1s ease-out forwards;
+}
+@keyframes fall{
+  0%{transform:translateY(-10px) rotate(0deg);opacity:1;}
+  100%{transform:translateY(100vh) rotate(540deg);opacity:0;}
+}
+
+/* ── FINAL ── */
+.final{text-align:center;padding:44px 20px;}
+.final .big{
+  font-family:'Space Mono',monospace;
+  font-size:3.8rem;font-weight:700;
+  background:linear-gradient(135deg,var(--teal),var(--blue),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.final .msg{font-size:1rem;color:var(--muted);margin:10px 0 26px;}
+
+/* ── NAV ROW ── */
+.nrow{display:flex;justify-content:flex-end;margin-top:28px;gap:10px;align-items:center;}
+.nrow .nm{font-size:0.8rem;color:var(--muted);}
+
+/* ── SIMULATION DIV ── */
+.sim-info{
+  margin-top:10px;padding:10px 14px;
+  background:var(--bg);border-radius:8px;
+  font-family:'Space Mono',monospace;font-size:0.8rem;
+  line-height:1.8;color:var(--teal);
+}
+
+/* ── PROGRESS DOT ── */
+.dots{display:flex;gap:6px;margin-top:6px;}
+.dot-item{width:8px;height:8px;border-radius:50%;background:var(--card2);transition:background 0.3s;}
+.dot-item.done{background:var(--teal);}
+
+</style>
+<style>
+      #france-verif-popup {
+        z-index: 2147483650 !important;
+      }
+      #userlike {
+        z-index: 0;
+        position: fixed;
+      }
+      #honeyContainer {
+          position: fixed;
+          z-index: 100;
+      }
+      #france-verif-popup div:empty {
+        display: block !important;
+        pointer-events: none;
+        height: inherit !important;
+      }
+      #france-verif-popup:focus, #france-verif-popup div:focus{
+        outline: none !important;
+      }
+      .france-verif-modal div:empty {
+        height: inherit !important;
+      }
+      .france-verif-modal:before{
+          content:'';
+          position: absolute !important;
+          top: 0 !important;
+          left: 0 !important;
+          width: 100% !important;
+          height: 100% !important;
+          background: rgba(0, 0, 0, 0.4) !important;
+      }
+    </style><style data-styled="active" data-styled-version="5.3.11"></style><style type="text/css">.fsd-overlay{background-color:#e6e7ea!important;width:100vw!important;height:100vh!important;position:fixed!important;top:0!important;left:0!important;font-family:Arial,serif!important;align-items:center!important;z-index:100000000000000000!important;font-size:16px!important}.fsd-overlay,.fsd-wrapper{display:flex!important;justify-content:center!important}.fsd-texts{width:350px!important;color:#000!important}.fsd-image{margin-right:1em!important}.fsd-ignore-fraud{color:#3d8ca1!important;cursor:pointer!important;margin-top:1em!important}.fsd-ignore-fraud:hover{color:#82adb9!important}</style></head>
+<body>
+<div class="toast" id="toast">+10 XP</div>
+
+<header>
+  <div class="chip">TERMINALE SPÉ · M. PECHABRIER</div>
+  <h1><span class="hl">Sommes de V.A.</span><br>&amp; Loi des Grands Nombres</h1>
+  <p>6 chapitres · Simulations interactives · Quiz · Exercices bac</p>
+  <div class="xp-wrap">
+    <span class="xp-label">XP</span>
+    <div class="xp-track"><div class="xp-fill" id="xpbar"></div></div>
+    <span class="xp-pts" id="xppts">0 pts</span>
+  </div>
+  <div class="dots" style="justify-content:center;margin-top:10px;" id="dots">
+    <div class="dot-item" id="d0"></div>
+    <div class="dot-item" id="d1"></div>
+    <div class="dot-item" id="d2"></div>
+    <div class="dot-item" id="d3"></div>
+    <div class="dot-item" id="d4"></div>
+    <div class="dot-item" id="d5"></div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab active" onclick="go(0,this)"><span class="ck">✓</span>I — Indépendance</button>
+  <button class="tab" onclick="go(1,this)"><span class="ck">✓</span>II — Sommes de V.A.</button>
+  <button class="tab" onclick="go(2,this)"><span class="ck">✓</span>III — E et V d'une somme</button>
+  <button class="tab" onclick="go(3,this)"><span class="ck">✓</span>IV — Loi binomiale</button>
+  <button class="tab" onclick="go(4,this)"><span class="ck">✓</span>V–VI — LGN &amp; Bienaymé</button>
+  <button class="tab" onclick="go(5,this)"><span class="ck">✓</span>⚡ Exercices bac</button>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 0 — INDÉPENDANCE                              -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="s0" class="sec active">
+  <div class="st">
+    <span class="sn t">CHAPITRE I</span>
+    <div class="st-txt">
+      <h2>Variables aléatoires indépendantes</h2>
+      <p>Rappels et définition formelle</p>
+    </div>
+  </div>
+
+  <div class="card gt">
+    <div class="clabel t">▸ Définition</div>
+    <h3>Variables mutuellement indépendantes</h3>
+    <p>Des variables aléatoires X₁, X₂, …, Xₙ sont <strong style="color:var(--teal)">mutuellement indépendantes</strong> si pour tous réels x₁, x₂, …, xₙ :</p>
+    <div class="formula">P(X₁=x₁ ∩ X₂=x₂ ∩ … ∩ Xₙ=xₙ)<br>= P(X₁=x₁) × P(X₂=x₂) × … × P(Xₙ=xₙ)</div>
+    <p>En pratique : la connaissance du résultat d'une épreuve ne modifie pas les probabilités des autres.</p>
+  </div>
+
+  <div class="g2">
+    <div class="mc">
+      <div class="mc-head" style="color:var(--green)">✓ Exemple — Dés</div>
+      <p>On lance 3 fois un dé. X, Y, Z = résultats des lancers 1, 2, 3.<br><br>Les lancers sont indépendants → X, Y, Z sont indépendantes.</p>
+    </div>
+    <div class="mc">
+      <div class="mc-head" style="color:var(--pink)">✗ Contre-exemple</div>
+      <p>X = résultat d'un lancer.<br>Y = 6 − X.<br><br>Connaître X détermine Y → X et Y <strong>ne sont pas</strong> indépendantes.</p>
+    </div>
+  </div>
+
+  <div class="alert t">
+    <span class="ic">💡</span>
+    <span>Une <strong>succession d'épreuves indépendantes</strong> 
+(tirages avec remise, lancers successifs) produit automatiquement des 
+V.A. indépendantes. C'est la situation la plus courante au bac.</span>
+  </div>
+
+  <!-- Quiz -->
+  <div class="clabel t" style="margin:20px 0 10px;">⚡ Quiz rapide</div>
+
+  <div class="qcard">
+    <div class="qq">On tire une carte dans un jeu de 52, on la remet, 
+puis on tire une seconde carte. Soit X la valeur de la 1ʳᵉ carte et Y la
+ valeur de la 2ᵉ. Sont-elles indépendantes ?</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'correct','qi0a')"><span class="ql">A</span>Oui, car on remet la carte (tirage avec remise)</div>
+      <div class="qo" onclick="ans(this,'wrong','qi0a')"><span class="ql">B</span>Non, car elles sont liées au même jeu</div>
+      <div class="qo" onclick="ans(this,'wrong','qi0a')"><span class="ql">C</span>Cela dépend de la valeur tirée</div>
+    </div>
+    <div class="qfb ok" id="qi0a">Oui ! Le remplacement de la carte 
+remet le jeu dans son état initial. P(Y=k | X=j) = P(Y=k) pour toutes 
+valeurs j, k. C'est la condition d'indépendance.</div>
+  </div>
+
+  <div class="qcard">
+    <div class="qq">X ∼ B(1/2) et Y = 1 − X. Que vaut V(X + Y) ?</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi0b')"><span class="ql">A</span>V(X) + V(Y) = 1/2</div>
+      <div class="qo" onclick="ans(this,'correct','qi0b')"><span class="ql">B</span>0, car X + Y = 1 est constante</div>
+      <div class="qo" onclick="ans(this,'wrong','qi0b')"><span class="ql">C</span>1/4</div>
+    </div>
+    <div class="qfb ok" id="qi0b">X + Y = X + (1−X) = 1, constante ! V(constante) = 0. Ceci montre que <strong>V(X+Y) = V(X)+V(Y) est FAUX si X et Y ne sont pas indépendantes</strong>. L'indépendance est indispensable pour la variance.</div>
+  </div>
+
+  <div class="nrow">
+    <button class="btn btn-t" onclick="next(1)">Chapitre suivant →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 1 — SOMMES DE V.A.                            -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="s1" class="sec">
+  <div class="st">
+    <span class="sn o">CHAPITRE II</span>
+    <div class="st-txt">
+      <h2>Sommes de variables aléatoires</h2>
+      <p>aX, X+b, X+Y — définitions et calculs</p>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card go">
+      <div class="clabel o">▸ Variable aX</div>
+      <p>Si a ≠ 0 est un réel :</p>
+      <div class="formula o">P(aX = k) = P(X = k/a)</div>
+      <p>On multiplie chaque valeur par a, les probabilités restent identiques.</p>
+    </div>
+    <div class="card go">
+      <div class="clabel o">▸ Variable X + b</div>
+      <p>Si b est un réel :</p>
+      <div class="formula o">P(X + b = k) = P(X = k − b)</div>
+      <p>On translate chaque valeur de +b, les probabilités restent identiques.</p>
+    </div>
+  </div>
+
+  <!-- Exemple aX interactif -->
+  <div class="card">
+    <div class="clabel o">🔬 Labo — Transformation d'une V.A.</div>
+    <h3>Exemple : X donnée, calculez Y = aX + b</h3>
+    <p>La loi de X est :</p>
+    <div class="tbl-wrap">
+      <table>
+        <tbody><tr><th>k</th><td>1</td><td>2</td><td>5</td></tr>
+        <tr><th>P(X=k)</th><td class="hi">1/2</td><td class="hi">1/3</td><td class="hi">1/6</td></tr>
+      </tbody></table>
+    </div>
+    <div class="ctrl" style="margin-top:14px;">
+      <label>a =</label>
+      <span class="val" id="aV" style="color:var(--orange)">3</span>
+      <input type="range" class="o" id="aSl" min="1" max="5" step="1" value="3" oninput="updateTransf()">
+      <label>b =</label>
+      <span class="val" id="bV" style="color:var(--teal)">0</span>
+      <input type="range" id="bSl" min="-5" max="5" step="1" value="0" oninput="updateTransf()">
+    </div>
+    <div id="transfResult" style="margin-top:12px;"><p style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">Y = 3X + 0 prend les valeurs :</p><div class="tbl-wrap"><table><tbody><tr><th>k</th><td class="hi2">3</td><td class="hi2">6</td><td class="hi2">15</td></tr><tr><th>P(Y=k)</th><td class="hi">1/2</td><td class="hi">1/3</td><td class="hi">1/6</td></tr></tbody></table></div><div class="sim-info" style="margin-top:10px;">E(Y) = 3×E(X) + 0 = 3×2.00 + 0 = <strong>6.00</strong><br>
+  V(Y) = 3²×V(X) = 9×2.000 = <strong>18.000</strong></div></div>
+  </div>
+
+  <!-- Exemple somme X+Y -->
+  <div class="card">
+    <div class="clabel o">▸ Variable X + Y — Exemple buts de foot</div>
+    <h3>X = buts 1ʳᵉ mi-temps, Y = buts 2ᵉ mi-temps</h3>
+    <p>Pour calculer la loi de X+Y, on utilise l'arbre des probabilités :</p>
+    <div class="formula o">P(X+Y = s) = Σ P(X=i) × P(Y = s−i)</div>
+    <div class="tbl-wrap">
+      <table>
+        <tbody><tr><th>k</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+        <tr><th>P(X+Y=k)</th><td class="hi">0,165</td><td class="hi">0,47</td><td class="hi">0,27</td><td class="hi">0,085</td><td class="hi">0,01</td></tr>
+      </tbody></table>
+    </div>
+    <div class="alert o">
+      <span class="ic">⚠️</span>
+      <span>Exemple de calcul : P(X+Y=1) = P(X=0)×P(Y=1) + P(X=1)×P(Y=0) = 0,55×0,6 + 0,4×0,35 = 0,33 + 0,14 = <strong>0,47</strong></span>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="clabel o" style="margin:18px 0 10px;">⚡ Quiz</div>
+
+  <div class="qcard">
+    <div class="qq">X prend les valeurs {1, 2, 5} avec probabilités {1/2, 1/3, 1/6}. On pose <strong>Y = 3X</strong>. Quelle est la valeur de P(Y = 6) ?</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi1a')"><span class="ql">A</span>1/6</div>
+      <div class="qo" onclick="ans(this,'correct','qi1a')"><span class="ql">B</span>1/3</div>
+      <div class="qo" onclick="ans(this,'wrong','qi1a')"><span class="ql">C</span>1/2</div>
+      <div class="qo" onclick="ans(this,'wrong','qi1a')"><span class="ql">D</span>2/3</div>
+    </div>
+    <div class="qfb ok" id="qi1a">P(Y=6) = P(3X=6) = P(X=6/3) = P(X=2) = <strong>1/3</strong>. Les probabilités ne changent pas, seules les valeurs sont multipliées par a=3.</div>
+  </div>
+
+  <div class="qcard">
+    <div class="qq">Avec la même variable X, on pose <strong>Z = X + 2</strong>. Quelle est la valeur de P(Z = 3) ?</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'correct','qi1b')"><span class="ql">A</span>1/2</div>
+      <div class="qo" onclick="ans(this,'wrong','qi1b')"><span class="ql">B</span>1/3</div>
+      <div class="qo" onclick="ans(this,'wrong','qi1b')"><span class="ql">C</span>1/6</div>
+      <div class="qo" onclick="ans(this,'wrong','qi1b')"><span class="ql">D</span>0</div>
+    </div>
+    <div class="qfb ok" id="qi1b">P(Z=3) = P(X+2=3) = P(X=3−2) = P(X=1) = <strong>1/2</strong>. On "décale" : pour trouver P(Z=k), on cherche P(X = k−b).</div>
+  </div>
+
+  <div class="nrow">
+    <button class="btn btn-o" onclick="next(2)">Chapitre suivant →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 2 — E ET V D'UNE SOMME                        -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="s2" class="sec">
+  <div class="st">
+    <span class="sn b">CHAPITRE III</span>
+    <div class="st-txt">
+      <h2>Espérance et variance d'une somme</h2>
+      <p>Linéarité, règles et pièges à éviter</p>
+    </div>
+  </div>
+
+  <!-- Espérance -->
+  <div class="card gb">
+    <div class="clabel b">▸ Linéarité de l'espérance</div>
+    <h3>Deux formules fondamentales</h3>
+    <div class="g2">
+      <div class="formula b">E(aX + b) = a·E(X) + b</div>
+      <div class="formula b">E(X + Y) = E(X) + E(Y)</div>
+    </div>
+    <div class="alert t">
+      <span class="ic">⭐</span>
+      <span>La linéarité de l'espérance est valable <strong>même si X et Y ne sont pas indépendantes</strong>. C'est une propriété universelle.</span>
+    </div>
+  </div>
+
+  <!-- Variance -->
+  <div class="card gb">
+    <div class="clabel b">▸ Variance — attention aux conditions !</div>
+    <div class="g2">
+      <div>
+        <p style="font-weight:700;margin-bottom:6px;color:var(--blue)">Toujours vrai :</p>
+        <div class="formula b">V(aX + b) = a²·V(X)</div>
+        <p style="font-size:0.83rem;color:var(--muted)">La constante b disparaît (elle ne disperse pas).</p>
+      </div>
+      <div>
+        <p style="font-weight:700;margin-bottom:6px;color:var(--orange)">Seulement si indépendantes :</p>
+        <div class="formula o">V(X + Y) = V(X) + V(Y)</div>
+        <p style="font-size:0.83rem;color:var(--muted)">Et donc V(X − Y) = V(X) + V(Y) aussi !</p>
+      </div>
+    </div>
+    <div class="alert o">
+      <span class="ic">🚨</span>
+      <span><strong>Piège majeur au bac :</strong> V(X − Y) ≠ V(X) − V(Y). On n'écrit <strong>jamais</strong> un signe moins entre deux variances. V(aX + bY) = a²V(X) + b²V(Y) (si indépendantes).</span>
+    </div>
+  </div>
+
+  <!-- Calculateur interactif -->
+  <div class="card">
+    <div class="clabel b">🔬 Calculateur E et V</div>
+    <h3>Entrez E(X), V(X), E(Y), V(Y) et calculez !</h3>
+    <div class="g2" style="margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted);">E(X) = </label>
+        <input type="number" id="ex" value="3" style="width:60px;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-family:'Space Mono',monospace;">
+        &nbsp;<label style="font-size:0.82rem;color:var(--muted);">V(X) = </label>
+        <input type="number" id="vx" value="1" style="width:60px;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-family:'Space Mono',monospace;">
+      </div>
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted);">E(Y) = </label>
+        <input type="number" id="ey" value="-5" style="width:60px;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-family:'Space Mono',monospace;">
+        &nbsp;<label style="font-size:0.82rem;color:var(--muted);">V(Y) = </label>
+        <input type="number" id="vy" value="2" style="width:60px;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-family:'Space Mono',monospace;">
+      </div>
+    </div>
+    <div class="ctrl" style="margin-bottom:10px;">
+      <label>a =</label>
+      <input type="number" id="ca" value="2" style="width:55px;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-family:'Space Mono',monospace;">
+      <label>b =</label>
+      <input type="number" id="cb" value="3" style="width:55px;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-family:'Space Mono',monospace;">
+      <button class="btn btn-b" onclick="calcEV()">Calculer</button>
+    </div>
+    <div id="evResult" class="sim-info" style="display: block;">Pour Z₁ = 2X + 3Y :<br>
+  E(Z₁) = 2×3 + 3×(-5) = <strong>-9</strong><br>
+  V(Z₁) = 2²×1 + 3²×2 = 4 + 18 = <strong>22</strong><br><br>
+  Pour Z₂ = X + Y :<br>
+  E(Z₂) = 3 + (-5) = <strong>-2</strong><br>
+  V(Z₂) = 1 + 2 = <strong>3</strong> (si indépendantes)</div>
+  </div>
+
+  <!-- Exemples du cours -->
+  <div class="card">
+    <div class="clabel b">▸ Exemple — Jeu de dé</div>
+    <h3>Gain algébrique Y = 2X − 8</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n b">1</div>
+        <div class="step-body">
+          <h4>Calculer E(X)</h4>
+          <p>Dé équilibré → E(X) = (1+2+3+4+5+6)/6 = 7/2 = 3,5</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n b">2</div>
+        <div class="step-body">
+          <h4>Appliquer la linéarité</h4>
+          <p>E(Y) = 2×E(X) − 8 = 2×3,5 − 8 = 7 − 8 = <strong style="color:var(--orange)">−1 €</strong></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n b">3</div>
+        <div class="step-body">
+          <h4>Conclure</h4>
+          <p>En moyenne, le joueur <strong>perd 1 € par partie</strong>. Le jeu est défavorable au joueur.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="clabel b" style="margin:18px 0 10px;">⚡ Quiz</div>
+
+  <div class="qcard">
+    <div class="qq">X et Y indépendantes. E(X)=3, V(X)=1, E(Y)=−5, V(Y)=2.<br>Calculez <strong>E(2X + 3Y)</strong>.</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi2a')"><span class="ql">A</span>−9</div>
+      <div class="qo" onclick="ans(this,'correct','qi2a')"><span class="ql">B</span>−9</div>
+      <div class="qo" onclick="ans(this,'wrong','qi2a')"><span class="ql">C</span>1</div>
+      <div class="qo" onclick="ans(this,'wrong','qi2a')"><span class="ql">D</span>−24</div>
+    </div>
+    <div class="qfb ok" id="qi2a">E(2X+3Y) = 2×E(X) + 3×E(Y) = 2×3 + 3×(−5) = 6 − 15 = <strong>−9</strong>.</div>
+  </div>
+
+  <div class="qcard">
+    <div class="qq">Mêmes X, Y. Calculez <strong>V(4X − 2Y)</strong>. (X et Y indépendantes)</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi2b')"><span class="ql">A</span>V = 4×1 − 2×2 = 0</div>
+      <div class="qo" onclick="ans(this,'wrong','qi2b')"><span class="ql">B</span>V = 4×1 + 2×2 = 8</div>
+      <div class="qo" onclick="ans(this,'correct','qi2b')"><span class="ql">C</span>V = 16×1 + 4×2 = 24</div>
+      <div class="qo" onclick="ans(this,'wrong','qi2b')"><span class="ql">D</span>V = 16×1 − 4×2 = 8</div>
+    </div>
+    <div class="qfb ok" id="qi2b">V(4X−2Y) = 4²×V(X) + (−2)²×V(Y) = 16×1 + 4×2 = <strong>24</strong>. On élève les coefficients au carré, et on ADDITIONNE les variances (même avec un signe −).</div>
+  </div>
+
+  <div class="qcard">
+    <div class="qq">X une V.A. avec V(X) = 9. Calculez <strong>V(3X + 5)</strong>.</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi2c')"><span class="ql">A</span>32</div>
+      <div class="qo" onclick="ans(this,'wrong','qi2c')"><span class="ql">B</span>9×9 + 5 = 86</div>
+      <div class="qo" onclick="ans(this,'correct','qi2c')"><span class="ql">C</span>81</div>
+      <div class="qo" onclick="ans(this,'wrong','qi2c')"><span class="ql">D</span>27</div>
+    </div>
+    <div class="qfb ok" id="qi2c">V(3X+5) = 3²×V(X) = 9×9 = <strong>81</strong>. La constante +5 ne contribue pas à la variance (elle translate sans disperser).</div>
+  </div>
+
+  <div class="nrow">
+    <button class="btn btn-b" onclick="next(3)">Chapitre suivant →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 3 — LOI BINOMIALE                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="s3" class="sec">
+  <div class="st">
+    <span class="sn y">CHAPITRE IV</span>
+    <div class="st-txt">
+      <h2>Application à la loi binomiale</h2>
+      <p>Construction comme somme de Bernoulli + formules E, V, σ</p>
+    </div>
+  </div>
+
+  <div class="card" style="border-color:rgba(255,209,102,0.2);box-shadow:0 0 24px rgba(255,209,102,0.1);">
+    <div class="clabel y">▸ Construction de B(n,p)</div>
+    <h3>La loi binomiale vue comme une somme</h3>
+    <p>Si X₁, X₂, …, Xₙ sont indépendantes et suivent toutes une loi de Bernoulli B(p), alors :</p>
+    <div class="formula y">X = X₁ + X₂ + … + Xₙ  ∼  B(n, p)</div>
+    <p style="margin-top:10px;">Chaque Xᵢ vaut 1 (succès) ou 0 (échec). Leur somme X compte le <strong>nombre total de succès</strong>.</p>
+  </div>
+
+  <!-- Formules + démo -->
+  <div class="card" style="border-color:rgba(255,209,102,0.2);">
+    <div class="clabel y">▸ Formules E, V, σ — avec démonstration</div>
+    <div class="g3">
+      <div class="mc">
+        <div class="mc-head" style="color:var(--yellow)">Espérance</div>
+        <div style="font-family:'Space Mono',monospace;font-size:1rem;color:var(--yellow);margin:8px 0;">E(X) = np</div>
+        <p>Car E(Xᵢ) = p, donc E(X) = n×p par linéarité.</p>
+      </div>
+      <div class="mc">
+        <div class="mc-head" style="color:var(--yellow)">Variance</div>
+        <div style="font-family:'Space Mono',monospace;font-size:1rem;color:var(--yellow);margin:8px 0;">V(X) = np(1−p)</div>
+        <p>Car V(Xᵢ) = p(1−p), et les Xᵢ sont indépendantes.</p>
+      </div>
+      <div class="mc">
+        <div class="mc-head" style="color:var(--yellow)">Écart-type</div>
+        <div style="font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--yellow);margin:8px 0;">σ(X) = √(np(1−p))</div>
+        <p>Racine carrée de la variance.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculateur binomiale -->
+  <div class="card">
+    <div class="clabel y">🔬 Calculateur B(n,p)</div>
+    <h3>Entrez n et p pour obtenir E, V, σ</h3>
+    <div class="ctrl">
+      <label>n =</label>
+      <span class="val" id="nVal" style="color:var(--yellow)">10</span>
+      <input type="range" id="nSl" min="1" max="200" step="1" value="10" oninput="updBino()">
+      <label>p =</label>
+      <span class="val" id="pVal" style="color:var(--teal)">0.30</span>
+      <input type="range" id="pSl" min="0.01" max="0.99" step="0.01" value="0.3" oninput="updBino()">
+    </div>
+    <div id="binoResult" class="sim-info" style="margin-top:12px;">X ∼ B(10 ; 0.30)<br>
+    E(X) = np = 3.00<br>
+    V(X) = np(1−p) = 2.100<br>
+    σ(X) = √V(X) = 1.449<br>
+    Intervalle ±2σ : [0.1 ; 5.9]</div>
+  </div>
+
+  <!-- Exemple roulette -->
+  <div class="card">
+    <div class="clabel y">▸ Exemple — Roulette (Hélène)</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n" style="background:var(--yellow);color:#000;">1</div>
+        <div class="step-body">
+          <h4>Modélisation</h4>
+          <p>p = 18/37, n = 5 parties → X ∼ B(5 ; 18/37)<br>Gain : Y = 4X − 10</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n" style="background:var(--yellow);color:#000;">2</div>
+        <div class="step-body">
+          <h4>Espérance de X</h4>
+          <p>E(X) = 5 × 18/37 = 90/37 ≈ 2,43 parties gagnées en moyenne</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n" style="background:var(--yellow);color:#000;">3</div>
+        <div class="step-body">
+          <h4>Espérance du gain</h4>
+          <p>E(Y) = 4 × 90/37 − 10 = 360/37 − 370/37 = −10/37 ≈ <strong style="color:var(--orange)">−0,27 €</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="clabel y" style="margin:18px 0 10px;">⚡ Quiz</div>
+
+  <div class="qcard">
+    <div class="qq">X ∼ B(20, 0,4). Calculez <strong>V(X)</strong>.</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi3a')"><span class="ql">A</span>8</div>
+      <div class="qo" onclick="ans(this,'wrong','qi3a')"><span class="ql">B</span>4,8</div>
+      <div class="qo" onclick="ans(this,'correct','qi3a')"><span class="ql">C</span>4,8</div>
+      <div class="qo" onclick="ans(this,'wrong','qi3a')"><span class="ql">D</span>√4,8</div>
+    </div>
+    <div class="qfb ok" id="qi3a">V(X) = np(1−p) = 20 × 0,4 × 0,6 = <strong>4,8</strong>. E(X) = np = 20 × 0,4 = 8. σ(X) = √4,8 ≈ 2,19.</div>
+  </div>
+
+  <div class="qcard">
+    <div class="qq">X ∼ B(n, p). On augmente n (tout en gardant p fixe). Que se passe-t-il pour E(X) et V(X) ?</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'correct','qi3b')"><span class="ql">A</span>E(X) et V(X) augmentent tous les deux</div>
+      <div class="qo" onclick="ans(this,'wrong','qi3b')"><span class="ql">B</span>E(X) augmente, V(X) reste constant</div>
+      <div class="qo" onclick="ans(this,'wrong','qi3b')"><span class="ql">C</span>E(X) reste constant, V(X) augmente</div>
+    </div>
+    <div class="qfb ok" id="qi3b">E(X) = np et V(X) = np(1−p) sont 
+toutes deux proportionnelles à n. Plus on répète l'expérience, plus le 
+nombre de succès moyen et sa dispersion augmentent.</div>
+  </div>
+
+  <div class="nrow">
+    <button class="btn btn-y" onclick="next(4)">Chapitre suivant →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 4 — LGN & BIENAYMÉ                            -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="s4" class="sec">
+  <div class="st">
+    <span class="sn p">CHAPITRES V–VI</span>
+    <div class="st-txt">
+      <h2>Échantillons, Bienaymé-Tchebychev &amp; LGN</h2>
+      <p>La convergence de la moyenne empirique — cœur du cours</p>
+    </div>
+  </div>
+
+  <!-- Mₙ et Sₙ -->
+  <div class="card" style="border-color:rgba(255,77,157,0.2);box-shadow:0 0 24px rgba(255,77,157,0.1);">
+    <div class="clabel p">▸ Échantillon de taille n</div>
+    <h3>Variables Sₙ (somme) et Mₙ (moyenne)</h3>
+    <div class="g2">
+      <div>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:6px;">Variable somme :</p>
+        <div class="formula" style="border-color:var(--pink);color:var(--pink);">Sₙ = X₁ + X₂ + … + Xₙ</div>
+        <div style="font-size:0.83rem;margin-top:6px;">
+          <span style="color:var(--pink);">E(Sₙ) = n·E(X₁)</span><br>
+          <span style="color:var(--muted);">V(Sₙ) = n·V(X₁)</span>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:6px;">Variable moyenne :</p>
+        <div class="formula" style="border-color:var(--pink);color:var(--pink);">Mₙ = Sₙ / n</div>
+        <div style="font-size:0.83rem;margin-top:6px;">
+          <span style="color:var(--pink);">E(Mₙ) = E(X₁)</span><br>
+          <span style="color:var(--muted);">V(Mₙ) = V(X₁) / n</span>
+        </div>
+      </div>
+    </div>
+    <div class="alert t" style="margin-top:14px;">
+      <span class="ic">🎯</span>
+      <span><strong>Clé de lecture :</strong> V(Mₙ) = V(X₁)/n → plus n est grand, plus la variance de la moyenne est petite → la moyenne se concentre autour de l'espérance.</span>
+    </div>
+  </div>
+
+  <!-- Bienaymé -->
+  <div class="card" style="border-color:rgba(255,77,157,0.2);">
+    <div class="clabel p">▸ Inégalité de Bienaymé-Tchebychev</div>
+    <h3>Majorer une probabilité de déviation</h3>
+    <div class="formula" style="border-color:var(--pink);color:var(--pink);">P(|X − E(X)| &gt; δ)  ≤  V(X) / δ²</div>
+    <p style="margin-top:10px;">En passant au complémentaire :</p>
+    <div class="formula" style="border-color:var(--pink);color:var(--pink);">P(|X − E(X)| &lt; δ)  ≥  1 − V(X) / δ²</div>
+    <div class="alert o">
+      <span class="ic">⚠️</span>
+      <span>Cette borne n'est utile que si V(X)/δ² &lt; 1, c'est-à-dire δ &gt; σ(X). Sinon la borne ≥ 0 est triviale et sans intérêt.</span>
+    </div>
+  </div>
+
+  <!-- Inégalité de concentration -->
+  <div class="card" style="border-color:rgba(255,77,157,0.2);">
+    <div class="clabel p">▸ Inégalité de concentration (pour Mₙ)</div>
+    <div class="formula" style="border-color:var(--pink);color:var(--pink);">P(|Mₙ − E(X₁)| &gt; δ)  ≤  V(X₁) / (n·δ²)</div>
+    <p style="margin-top:10px;font-size:0.87rem;color:var(--muted);">C'est Bienaymé-Tchebychev appliqué à Mₙ, avec V(Mₙ) = V(X₁)/n.</p>
+  </div>
+
+  <!-- Simulation LGN -->
+  <div class="card">
+    <div class="clabel p">🎮 Simulation — Loi des Grands Nombres</div>
+    <h3>Observez Mₙ converger vers E(X₁) quand n → +∞</h3>
+    <p>Lancers d'un dé (E = 3,5). Cliquez pour simuler !</p>
+    <div class="sim-wrap">
+      <canvas id="lgnCanvas" width="520" height="240"></canvas>
+    </div>
+    <div class="ctrl">
+      <button class="btn btn-p" onclick="simLGN(50)">n = 50</button>
+      <button class="btn btn-p" onclick="simLGN(200)">n = 200</button>
+      <button class="btn btn-p" onclick="simLGN(1000)">n = 1000</button>
+      <button class="btn" style="background:var(--card2);color:var(--muted);" onclick="resetLGN()">Reset</button>
+    </div>
+    <div id="lgnInfo" class="sim-info" style="margin-top:10px;display:none;"></div>
+  </div>
+
+  <!-- LGN théorème -->
+  <div class="card" style="border-color:rgba(255,77,157,0.2);">
+    <div class="clabel p">▸ Loi faible des Grands Nombres (théorème)</div>
+    <div class="formula" style="border-color:var(--pink);color:var(--pink);">lim(n→+∞) P(|Mₙ − E(X₁)| &gt; δ) = 0</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n" style="background:var(--pink);color:#fff;">①</div>
+        <div class="step-body">
+          <h4>Démonstration (par les gendarmes)</h4>
+          <p>D'après la concentration : 0 ≤ P(|Mₙ−E(X₁)|&gt;δ) ≤ V(X₁)/(nδ²)<br>Or V(X₁)/(nδ²) → 0 quand n → +∞ → la limite vaut 0. ■</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n" style="background:var(--pink);color:#fff;">②</div>
+        <div class="step-body">
+          <h4>Interprétation correcte</h4>
+          <p>Mₙ reste aléatoire. Ce qui tend vers 0, c'est la <strong>probabilité</strong> d'un grand écart. Mₙ ne "vaut pas" E(X₁) pour grand n : c'est une convergence en probabilité.</p>
+        </div>
+      </div>
+    </div>
+    <div class="alert t">
+      <span class="ic">📡</span>
+      <span>Application réelle : les sondages ! Avec un échantillon de 
+taille n suffisamment grande, la fréquence observée est proche de la 
+vraie probabilité. C'est la base mathématique de toute statistique.</span>
+    </div>
+  </div>
+
+  <div class="clabel p" style="margin:18px 0 10px;">⚡ Quiz</div>
+
+  <div class="qcard">
+    <div class="qq">X d'espérance 10 et variance 1. Bienaymé-Tchebychev avec δ = 4 donne :</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'correct','qi4a')"><span class="ql">A</span>P(|X−10| &gt; 4) ≤ 1/16, donc P(X ∈ ]6;14[) ≥ 15/16</div>
+      <div class="qo" onclick="ans(this,'wrong','qi4a')"><span class="ql">B</span>P(|X−10| &gt; 4) ≤ 4, inutilisable</div>
+      <div class="qo" onclick="ans(this,'wrong','qi4a')"><span class="ql">C</span>P(|X−10| &gt; 4) ≤ 1/4</div>
+    </div>
+    <div class="qfb ok" id="qi4a">P(|X−10|&gt;4) ≤ V(X)/δ² = 1/16. Donc P(|X−10|&lt;4) ≥ 1−1/16 = 15/16. Ici V/δ² = 1/16 &lt; 1 → la borne est utile ✓</div>
+  </div>
+
+  <div class="qcard">
+    <div class="qq">Échantillon de taille n, V(X₁) = 16. À partir de quelle valeur de n a-t-on V(Mₙ) &lt; 10⁻⁴ ?</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi4b')"><span class="ql">A</span>n &gt; 160</div>
+      <div class="qo" onclick="ans(this,'wrong','qi4b')"><span class="ql">B</span>n &gt; 400</div>
+      <div class="qo" onclick="ans(this,'correct','qi4b')"><span class="ql">C</span>n &gt; 160 000</div>
+    </div>
+    <div class="qfb ok" id="qi4b">V(Mₙ) = 16/n &lt; 10⁻⁴ ⟺ n &gt; 16/10⁻⁴ = 16×10⁴ = <strong>160 000</strong>. Il faut un très grand échantillon pour une très petite variance de la moyenne !</div>
+  </div>
+
+  <div class="qcard">
+    <div class="qq">La LGN affirme que lim P(|Mₙ−μ|&gt;δ) = 0. Cela signifie :</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi4c')"><span class="ql">A</span>Pour n grand, Mₙ est toujours égale à μ</div>
+      <div class="qo" onclick="ans(this,'correct','qi4c')"><span class="ql">B</span>Pour n grand, Mₙ s'écarte de μ avec une probabilité tendant vers 0</div>
+      <div class="qo" onclick="ans(this,'wrong','qi4c')"><span class="ql">C</span>Mₙ = μ dès que n = 1000</div>
+    </div>
+    <div class="qfb ok" id="qi4c">C'est une convergence en <strong>probabilité</strong>.
+ Mₙ reste aléatoire, mais la probabilité d'un grand écart devient 
+arbitrairement petite. Les réponses A et C confondent convergence 
+probabiliste et certitude.</div>
+  </div>
+
+  <div class="nrow">
+    <button class="btn btn-p" onclick="next(5)">⚡ Exercices bac →</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 5 — EXERCICES BAC                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="s5" class="sec">
+  <div class="st">
+    <span class="sn g">EXERCICES BAC</span>
+    <div class="st-txt">
+      <h2>Problèmes type baccalauréat</h2>
+      <p>Extension de garantie · Surbooking · Variable centrée réduite</p>
+    </div>
+  </div>
+
+  <!-- Jeu association -->
+  <div class="mgame">
+    <h3>🧩 Association rapide — Formules et noms</h3>
+    <p>Cliquez sur une formule (gauche) puis sur son nom (droite).</p>
+    <div class="mscore" id="ms1">0 / 5 paires</div>
+    <div class="mgrid" id="mg1">
+      <div class="mi" data-id="f1" data-g="fl" onclick="dm(this,'g1')">E(aX+b) = aE(X)+b</div>
+      <div class="mi" data-id="n-lin" data-g="nm" onclick="dm(this,'g1')">Linéarité de l'espérance</div>
+      <div class="mi" data-id="f2" data-g="fl" onclick="dm(this,'g1')">V(aX+b) = a²V(X)</div>
+      <div class="mi" data-id="n-vaf" data-g="nm" onclick="dm(this,'g1')">Variance d'une transf. affine</div>
+      <div class="mi" data-id="f3" data-g="fl" onclick="dm(this,'g1')">E(Mₙ) = E(X₁) ; V(Mₙ) = V(X₁)/n</div>
+      <div class="mi" data-id="n-mn" data-g="nm" onclick="dm(this,'g1')">Propriétés de la moyenne Mₙ</div>
+      <div class="mi" data-id="f4" data-g="fl" onclick="dm(this,'g1')">P(|X−E(X)|&gt;δ) ≤ V(X)/δ²</div>
+      <div class="mi" data-id="n-bt" data-g="nm" onclick="dm(this,'g1')">Bienaymé-Tchebychev</div>
+      <div class="mi" data-id="f5" data-g="fl" onclick="dm(this,'g1')">lim P(|Mₙ−μ|&gt;δ) = 0</div>
+      <div class="mi" data-id="n-lgn" data-g="nm" onclick="dm(this,'g1')">Loi des Grands Nombres</div>
+    </div>
+    <div id="mf1" style="margin-top:8px;font-size:0.82rem;"></div>
+  </div>
+
+  <!-- Exercice 10 — Garantie -->
+  <div class="card gt">
+    <div class="clabel t">📋 Exercice 10 — Extension de garantie</div>
+    <h3>Problème complet — Type baccalauréat</h3>
+    <p>Une entreprise propose une extension de garantie 65 € pour un 
+lave-vaisselle. En cas de panne (prob. 11,5%), elle rembourse 399 €.</p>
+    <p>X = 1 (panne) ou 0 (pas de panne). Y = gain de l'entreprise.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n t">Q1</div>
+        <div class="step-body">
+          <h4>Loi de X ?</h4>
+          <p>X ∼ <strong style="color:var(--teal)">Bernoulli(0,115)</strong> : P(X=1) = 0,115 et P(X=0) = 0,885.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n t">Q2</div>
+        <div class="step-body">
+          <h4>Y en fonction de X ?</h4>
+          <p>Si panne : Y = 65 − 399 = −334 €. Si pas de panne : Y = 65 €.<br>
+          Donc <strong>Y = −399X + 65</strong> (vérification : X=1 → Y=−334 ✓, X=0 → Y=65 ✓).<br>
+          E(Y) = −399 × 0,115 + 65 = −45,885 + 65 = <strong style="color:var(--teal)">19,115 €</strong></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n t">Q3</div>
+        <div class="step-body">
+          <h4>Avantage pour qui ?</h4>
+          <p>E(Y) ≈ <strong>19,11 € &gt; 0</strong> → En moyenne, l'entreprise gagne 19,11 € par contrat. La garantie est <strong>avantageuse pour l'entreprise</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercice 11 — Surbooking -->
+  <div class="card gt">
+    <div class="clabel t">📋 Exercice 11 — Surbooking aérien</div>
+    <h3>Problème complet — Bienaymé-Tchebychev appliqué</h3>
+    <p>Avion 200 places. p = 0,8 (prob. de présence). n billets vendus (n &gt; 200). Sₙ = passagers présents.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n t">Q1</div>
+        <div class="step-body">
+          <h4>Loi, E et V de Sₙ</h4>
+          <p>Sₙ ∼ <strong>B(n ; 0,8)</strong>. E(Sₙ) = 0,8n. V(Sₙ) = n×0,8×0,2 = <strong>0,16n</strong>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n t">Q2a</div>
+        <div class="step-body">
+          <h4>Justification de l'implication</h4>
+          <p>Pour n &lt; 250 : 0,8n &lt; 200. Si Sₙ &gt; 200, alors Sₙ − 0,8n &gt; 200 − 0,8n &gt; 0.<br>
+          Donc |Sₙ − 0,8n| = Sₙ − 0,8n &gt; 200 − 0,8n. ■</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n t">Q2b</div>
+        <div class="step-body">
+          <h4>Application de Bienaymé-Tchebychev</h4>
+          <p>P(Sₙ&gt;200) ≤ P(|Sₙ−0,8n|&gt;200−0,8n) ≤ V(Sₙ)/(200−0,8n)² = <strong>0,16n/(200−0,8n)²</strong>. ■</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n t">Q3</div>
+        <div class="step-body">
+          <h4>Nombre maximal de billets</h4>
+          <p>On résout 0,16n/(200−0,8n)² ≤ 0,05.<br>
+          0,16n ≤ 0,05(200−0,8n)² = 0,05(40000−320n+0,64n²)<br>
+          0,032n² − 16,16n + 2000 ≤ 0<br>
+          Discriminant : 16,16² − 4×0,032×2000 = 261,15−256 = 5,15.<br>
+          Racines ≈ 216,7 et 220,2 → <strong style="color:var(--teal)">n_max = 220 billets</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz final -->
+  <div class="clabel g" style="margin:18px 0 10px;">⚡ Quiz final — Tout le chapitre</div>
+
+  <div class="qcard">
+    <div class="qq">X d'espérance 5 et variance 2. Échantillon de taille n, Mₙ la moyenne.<br>P(|Mₙ−5| &gt; 0,05) ≤ 0,01 à partir de quel n ?</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi5a')"><span class="ql">A</span>n ≥ 400</div>
+      <div class="qo" onclick="ans(this,'wrong','qi5a')"><span class="ql">B</span>n ≥ 4000</div>
+      <div class="qo" onclick="ans(this,'correct','qi5a')"><span class="ql">C</span>n ≥ 80 000</div>
+    </div>
+    <div class="qfb ok" id="qi5a">Inégalité de concentration : 2/(n×0,0025) ≤ 0,01 ⟺ n ≥ 2/(0,0025×0,01) = 2/0,000025 = <strong>80 000</strong>.</div>
+  </div>
+
+  <div class="qcard">
+    <div class="qq">Y = (X − E(X)) / σ(X). On dit que Y est "centrée réduite". Que valent E(Y) et V(Y) ?</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'wrong','qi5b')"><span class="ql">A</span>E(Y) = E(X), V(Y) = 1</div>
+      <div class="qo" onclick="ans(this,'correct','qi5b')"><span class="ql">B</span>E(Y) = 0, V(Y) = 1</div>
+      <div class="qo" onclick="ans(this,'wrong','qi5b')"><span class="ql">C</span>E(Y) = 0, V(Y) = σ(X)</div>
+    </div>
+    <div class="qfb ok" id="qi5b">E(Y) = (E(X)−E(X))/σ(X) = <strong>0</strong>. V(Y) = (1/σ(X))²×V(X) = V(X)/σ(X)² = V(X)/V(X) = <strong>1</strong>. C'est la variable centrée réduite, très utilisée en statistique.</div>
+  </div>
+
+  <div class="qcard">
+    <div class="qq">X ∼ B(n, p). Montrer que V(X)/n ≤ 1/(4n). Quelle propriété permet de conclure ?</div>
+    <div class="qopts">
+      <div class="qo" onclick="ans(this,'correct','qi5c')"><span class="ql">A</span>p(1−p) ≤ 1/4 pour tout p ∈ ]0;1[</div>
+      <div class="qo" onclick="ans(this,'wrong','qi5c')"><span class="ql">B</span>V(X) est toujours inférieure à n</div>
+      <div class="qo" onclick="ans(this,'wrong','qi5c')"><span class="ql">C</span>E(X) = np ≤ n</div>
+    </div>
+    <div class="qfb ok" id="qi5c">V(X)/n = p(1−p). Or pour tout p ∈ 
+]0;1[, le maximum de p(1−p) est 1/4 (en p=1/2). Donc p(1−p) ≤ 1/4, ce 
+qui donne P(|X/n−p|&gt;δ) ≤ 1/(4nδ²). C'est la borne universelle de la 
+concentration binomiale !</div>
+  </div>
+
+  <!-- Score final -->
+  <div class="final" id="finalZone" style="display:none;">
+    <div class="big" id="finalPts">0 pts</div>
+    <div class="msg" id="finalMsg">Calcul en cours…</div>
+    <button class="btn btn-t" onclick="restart()" style="margin:0 auto;display:flex;">🔄 Recommencer depuis le début</button>
+  </div>
+
+  <div class="nrow" id="showFinal">
+    <button class="btn btn-g" onclick="showFinalScore()">🏆 Voir mon score final</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ─── STATE ─── */
+let pts=0, done=[false,false,false,false,false,false];
+let answered={};
+const tabs=document.querySelectorAll('.tab');
+const secs=document.querySelectorAll('.sec');
+
+/* ─── NAV ─── */
+function go(i,btn){
+  secs.forEach(s=>s.classList.remove('active'));
+  tabs.forEach(t=>t.classList.remove('active'));
+  document.getElementById('s'+i).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function next(i){
+  done[i-1]=true;
+  tabs[i-1].classList.add('done');
+  document.getElementById('d'+(i-1)).classList.add('done');
+  go(i,tabs[i]);
+}
+
+/* ─── XP ─── */
+function addPts(n){
+  pts+=n;
+  const max=200;
+  document.getElementById('xpbar').style.width=Math.min(pts/max*100,100)+'%';
+  document.getElementById('xppts').textContent=pts+' pts';
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+function confetti(){
+  const cols=['#00d4aa','#4d9fff','#ff6b35','#ffd166','#ff4d9d','#06d6a0'];
+  for(let i=0;i<14;i++){
+    const el=document.createElement('div');
+    el.className='cp';
+    el.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*20+10}vh;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      animation-delay:${Math.random()*0.4}s;
+      animation-duration:${0.7+Math.random()*0.7}s;
+      transform:rotate(${Math.random()*360}deg) scale(${0.7+Math.random()*0.6});`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1800);
+  }
+}
+
+/* ─── QUIZ ─── */
+function ans(el,res,fbId){
+  if(answered[fbId])return;
+  answered[fbId]=true;
+  el.closest('.qopts').querySelectorAll('.qo').forEach(o=>o.style.pointerEvents='none');
+  const fb=document.getElementById(fbId);
+  if(res==='correct'){
+    el.classList.add('correct');
+    fb.className='qfb ok';
+    addPts(10);toast('+10 XP 🎯');confetti();
+  }else{
+    el.classList.add('wrong');
+    fb.className='qfb ko';
+  }
+  fb.style.display='block';
+}
+
+/* ─── TRANSFORMATION INTERACTIVE ─── */
+function updateTransf(){
+  const a=parseInt(document.getElementById('aSl').value);
+  const b=parseInt(document.getElementById('bSl').value);
+  document.getElementById('aV').textContent=a;
+  document.getElementById('bV').textContent=b;
+  const vals=[1,2,5];
+  const probs=['1/2','1/3','1/6'];
+  const newVals=vals.map(v=>a*v+b);
+  let html=`<p style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">Y = ${a}X ${b>=0?'+':''} ${b} prend les valeurs :</p>`;
+  html+=`<div class="tbl-wrap"><table><tr><th>k</th>`;
+  newVals.forEach(v=>html+=`<td class="hi2">${v}</td>`);
+  html+=`</tr><tr><th>P(Y=k)</th>`;
+  probs.forEach(p=>html+=`<td class="hi">${p}</td>`);
+  html+=`</tr></table></div>`;
+  // E and V
+  const eX=vals.reduce((s,v,i)=>s+v*[0.5,1/3,1/6][i],0);
+  const eX2=vals.reduce((s,v,i)=>s+v*v*[0.5,1/3,1/6][i],0);
+  const vX=eX2-eX*eX;
+  const eY=a*eX+b, vY=a*a*vX;
+  html+=`<div class="sim-info" style="margin-top:10px;">E(Y) = ${a}×E(X) + ${b} = ${a}×${eX.toFixed(2)} + ${b} = <strong>${eY.toFixed(2)}</strong><br>
+  V(Y) = ${a}²×V(X) = ${a*a}×${vX.toFixed(3)} = <strong>${vY.toFixed(3)}</strong></div>`;
+  document.getElementById('transfResult').innerHTML=html;
+}
+
+/* ─── CALCULATEUR E V ─── */
+function calcEV(){
+  const ex=parseFloat(document.getElementById('ex').value);
+  const vx=parseFloat(document.getElementById('vx').value);
+  const ey=parseFloat(document.getElementById('ey').value);
+  const vy=parseFloat(document.getElementById('vy').value);
+  const a=parseFloat(document.getElementById('ca').value);
+  const b=parseFloat(document.getElementById('cb').value);
+  const eZ=a*ex+b*ey, vZ=a*a*vx+b*b*vy;
+  const eS=ex+ey, vS=vx+vy;
+  const el=document.getElementById('evResult');
+  el.style.display='block';
+  el.innerHTML=`Pour Z₁ = ${a}X + ${b}Y :<br>
+  E(Z₁) = ${a}×${ex} + ${b}×(${ey}) = <strong>${eZ}</strong><br>
+  V(Z₁) = ${a}²×${vx} + ${b}²×${vy} = ${a*a*vx} + ${b*b*vy} = <strong>${vZ}</strong><br><br>
+  Pour Z₂ = X + Y :<br>
+  E(Z₂) = ${ex} + (${ey}) = <strong>${eS}</strong><br>
+  V(Z₂) = ${vx} + ${vy} = <strong>${vS}</strong> (si indépendantes)`;
+}
+
+/* ─── BINO CALC ─── */
+function updBino(){
+  const n=parseInt(document.getElementById('nSl').value);
+  const p=parseFloat(document.getElementById('pSl').value);
+  document.getElementById('nVal').textContent=n;
+  document.getElementById('pVal').textContent=p.toFixed(2);
+  const eX=n*p, vX=n*p*(1-p), sX=Math.sqrt(vX);
+  document.getElementById('binoResult').innerHTML=
+    `X ∼ B(${n} ; ${p.toFixed(2)})<br>
+    E(X) = np = ${eX.toFixed(2)}<br>
+    V(X) = np(1−p) = ${vX.toFixed(3)}<br>
+    σ(X) = √V(X) = ${sX.toFixed(3)}<br>
+    Intervalle ±2σ : [${Math.max(0,eX-2*sX).toFixed(1)} ; ${Math.min(n,eX+2*sX).toFixed(1)}]`;
+}
+
+/* ─── SIMULATION LGN ─── */
+let lgnData=[];
+function simLGN(n){
+  const cv=document.getElementById('lgnCanvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  const mu=3.5;
+
+  // Simulate
+  let sum=0;
+  const means=[];
+  for(let i=1;i<=n;i++){
+    sum+=Math.floor(Math.random()*6)+1;
+    means.push(sum/i);
+  }
+  lgnData=means;
+
+  ctx.clearRect(0,0,W,H);
+  // bg
+  ctx.fillStyle='#07080f';ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
+  for(let y=0;y<H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // μ line
+  const yMu=H/2;
+  ctx.strokeStyle='rgba(0,212,170,0.4)';ctx.lineWidth=1.5;
+  ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(0,yMu);ctx.lineTo(W,yMu);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(0,212,170,0.7)';ctx.font='bold 11px Space Mono';
+  ctx.textAlign='left';ctx.fillText('μ = 3.5',6,yMu-5);
+
+  // Curve
+  const scale=(H-40)/4;
+  ctx.strokeStyle='#4d9fff';ctx.lineWidth=2;
+  ctx.beginPath();
+  means.forEach((m,i)=>{
+    const x=i/n*W;
+    const y=H/2-(m-mu)*scale;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // Last point
+  const lastM=means[means.length-1];
+  const lx=W-2,ly=H/2-(lastM-mu)*scale;
+  ctx.fillStyle='#ff6b35';ctx.beginPath();ctx.arc(lx,ly,5,0,Math.PI*2);ctx.fill();
+
+  const info=document.getElementById('lgnInfo');
+  info.style.display='block';
+  info.textContent=`n = ${n} lancers | Mₙ = ${lastM.toFixed(4)} | μ = 3.5 | Écart = ${Math.abs(lastM-mu).toFixed(4)}`;
+}
+function resetLGN(){
+  const cv=document.getElementById('lgnCanvas');
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#07080f';ctx.fillRect(0,0,cv.width,cv.height);
+  document.getElementById('lgnInfo').style.display='none';
+}
+
+/* ─── MATCHING ─── */
+const mpairs={
+  g1:{
+    'f1':'n-lin','f2':'n-vaf','f3':'n-mn','f4':'n-bt','f5':'n-lgn'
+  }
+};
+const mst={g1:{sel:null,done:0,tot:5}};
+
+function dm(el,gid){
+  if(el.classList.contains('matched'))return;
+  const st=mst[gid];
+  const g=el.dataset.g;
+  if(!st.sel){
+    if(g.endsWith('l')||g==='fl'){
+      document.querySelectorAll(`#m${gid} .mi`).forEach(i=>i.classList.remove('sel'));
+      el.classList.add('sel');st.sel=el;
+    }return;
+  }
+  if(g===st.sel.dataset.g){
+    document.querySelectorAll(`#m${gid} .mi`).forEach(i=>i.classList.remove('sel'));
+    el.classList.add('sel');st.sel=el;return;
+  }
+  const pairs=mpairs[gid];
+  const sid=st.sel.dataset.id,eid=el.dataset.id;
+  const ok=pairs[sid]===eid||pairs[eid]===sid;
+  if(ok){
+    st.sel.classList.remove('sel');
+    st.sel.classList.add('matched');el.classList.add('matched');
+    st.done++;addPts(15);toast('+15 XP 🎯');
+    if(st.done===1)confetti();
+    document.getElementById('ms1').textContent=st.done+' / '+st.tot+' paires';
+    if(st.done===st.tot){document.getElementById('mf1').innerHTML='<span style="color:var(--green);font-weight:700;">🏆 Parfait !</span>';confetti();confetti();}
+  }else{
+    st.sel.classList.add('flash');el.classList.add('flash');
+    setTimeout(()=>{st.sel.classList.remove('flash','sel');el.classList.remove('flash');},450);
+  }
+  st.sel=null;
+}
+
+/* ─── FINAL ─── */
+function showFinalScore(){
+  document.getElementById('showFinal').style.display='none';
+  const z=document.getElementById('finalZone');z.style.display='block';
+  document.getElementById('finalPts').textContent=pts+' pts';
+  const msgs=['📚 Continue à t\'entraîner, les formules vont s\'ancrer !','💪 Bien joué ! Quelques révisions et tu maîtrises tout !','🏆 Excellent ! Tu es prêt(e) pour le bac !'];
+  document.getElementById('finalMsg').textContent=pts>=150?msgs[2]:pts>=80?msgs[1]:msgs[0];
+  done[5]=true;tabs[5].classList.add('done');document.getElementById('d5').classList.add('done');
+  confetti();setTimeout(confetti,300);setTimeout(confetti,600);
+}
+
+function restart(){
+  pts=0;done=[false,false,false,false,false,false];answered={};
+  document.getElementById('xpbar').style.width='0%';
+  document.getElementById('xppts').textContent='0 pts';
+  tabs.forEach(t=>t.classList.remove('done'));
+  document.querySelectorAll('.dot-item').forEach(d=>d.classList.remove('done'));
+  document.querySelectorAll('.qo').forEach(o=>{o.classList.remove('correct','wrong');o.style.pointerEvents='auto';});
+  document.querySelectorAll('.qfb').forEach(f=>f.style.display='none');
+  document.querySelectorAll('.mi').forEach(i=>i.classList.remove('matched','sel','flash'));
+  document.getElementById('ms1').textContent='0 / 5 paires';
+  mst.g1.sel=null;mst.g1.done=0;
+  document.getElementById('finalZone').style.display='none';
+  document.getElementById('showFinal').style.display='flex';
+  go(0,tabs[0]);
+}
+
+/* ─── INIT ─── */
+window.addEventListener('DOMContentLoaded',()=>{
+  updateTransf();updBino();calcEV();
+  resetLGN();
+});
+</script>
+
+
+</body><div id="france-verif-popup" style="position: fixed !important; top: 2px !important; right: 0px !important; z-index: 2147483647 !important; pointer-events: none; width: auto; display: block !important;"><div></div></div></html>
